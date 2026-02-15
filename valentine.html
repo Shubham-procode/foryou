@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Kairu ❤️</title>
+    <style>
+        /* RESET & BASICS */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            color: white;
+        }
+
+        /* --- CANVAS (Fireworks & Rain) --- */
+        /* Z-Index 50: Above slides, but below the final text */
+        #celebration-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 50; 
+            pointer-events: none;
+        }
+
+        /* --- PROGRESS BAR --- */
+        .progress-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%;
+            height: 6px;
+            display: flex;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            margin-right: 2px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            width: 0%;
+            transition: width 0.4s ease-out;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* --- SLIDES --- */
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.1);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            padding: 20px;
+            z-index: 10; /* Below Canvas */
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            z-index: 20;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .big-emoji {
+            font-size: clamp(4rem, 10vw, 8rem);
+            margin-bottom: 20px;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+            animation: float 3s infinite ease-in-out;
+        }
+
+        h2 {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        p {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            line-height: 1.6;
+            max-width: 600px;
+            margin-bottom: 50px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 30; /* Ensure clickable */
+        }
+        
+        .btn:hover {
+            background: white;
+            color: #d81b60;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn-group { display: flex; gap: 20px; justify-content: center; }
+        
+        .yes-btn {
+            background: #ff4d6d; border: none; box-shadow: 0 0 20px #ff4d6d;
+        }
+        .yes-btn:hover { background: #ff0050; color: white; transform: scale(1.1); }
+
+        .no-btn {
+            background: #444; border: none; position: relative;
+        }
+
+        /* --- FINAL SUCCESS SCREEN --- */
+        /* Z-Index 100: Topmost layer so text is always readable */
+        #success-screen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: transparent; /* Transparent so we see fireworks behind */
+            z-index: 100; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Add a dark overlay behind success text for readability if fireworks are too bright */
+        #success-screen::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(255, 0, 85, 0.4) 0%, rgba(0,0,0,0.8) 100%);
+            z-index: -1;
+        }
+
+        /* --- BACKGROUND GRADIENTS --- */
+        .bg-rose { background: radial-gradient(circle at center, #ef5350, #b71c1c); }
+        .bg-propose { background: radial-gradient(circle at center, #ab47bc, #4a148c); }
+        .bg-choco { background: radial-gradient(circle at center, #8d6e63, #3e2723); }
+        .bg-teddy { background: radial-gradient(circle at center, #ffee58, #f57f17); }
+        .bg-promise { background: radial-gradient(circle at center, #42a5f5, #0d47a1); }
+        .bg-hug { background: radial-gradient(circle at center, #66bb6a, #1b5e20); }
+        .bg-kiss { background: radial-gradient(circle at center, #ec407a, #880e4f); }
+        .bg-val { background: radial-gradient(circle at center, #ff4081, #880e4f); }
+
+        /* Text adjustment for yellow background */
+        .bg-teddy h1, .bg-teddy p, .bg-teddy h2 { text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="celebration-canvas"></canvas>
+
+    <div class="progress-container" id="progress-bar-container"></div>
+
+    <div class="slide bg-rose active" id="slide-0">
+        <div class="big-emoji">🌹</div>
+        <h2>Rose Day</h2>
+        <h1>Late Hoon...</h1>
+        <p>Pata hai late hoon, par feelings wahi hain. <br>Yeh Rose tumhare liye, kyuki tum meri life mein sabse special ho.</p>
+        <button class="btn" onclick="nextSlide()">Continue</button>
+    </div>
+
+    <div class="slide bg-propose" id="slide-1">
+        <div class="big-emoji">💍</div>
+        <h2>Propose Day</h2>
+        <h1>Dil Ki Baat</h1>
+        <p>Socha tha kaise kahun, par aaj direct bol deta hoon. <br>Tumhare bina code adhura lagta hai, aur life bhi.</p>
+        <button class="btn" onclick="nextSlide()">Next</button>
+    </div>
+
+    <div class="slide bg-choco" id="slide-2">
+        <div class="big-emoji">🍫</div>
+        <h2>Chocolate Day</h2>
+        <h1>Kuch Meetha?</h1>
+        <p>Tumhari baat or hasi Dairy Milk se zyada sweet hai. <br>Jab bhi baat hoti hai, din ban jaata hai.</p>
+        <button class="btn" onclick="nextSlide()">Continue</button>
+    </div>
+
+    <div class="slide bg-teddy" id="slide-3">
+        <div class="big-emoji">🧸</div>
+        <h2>Teddy Day</h2>
+        <h1>My Cute Bear</h1>
+        <p>Tum gusse mein bhi cute lagti ho. <br>Bas ek hug chahiye tumse, saari tension khatam ho jati hai.</p>
+        <button class="btn" onclick="nextSlide()">Next</button>
+    </div>
+
+    <div class="slide bg-promise" id="slide-4">
+        <div class="big-emoji">🤞</div>
+        <h2>Promise Day</h2>
+        <h1>Ek Promise</h1>
+        <p>Promise karta hoon, hamesha saath rahunga. <br>Chahe bug fix karna ho ya mood fix karna ho.</p>
+        <button class="btn" onclick="nextSlide()">Continue</button>
+    </div>
+
+    <div class="slide bg-hug" id="slide-5">
+        <div class="big-emoji">🤗</div>
+        <h2>Hug Day</h2>
+        <h1>Jadoo Ki Jhappi</h1>
+        <p>Phone screen se bahar aake hug karne ka mann kar raha hai. <br>but for now Sending warmest virtual hug right now.</p>
+        <button class="btn" onclick="nextSlide()">Next</button>
+    </div>
+
+    <div class="slide bg-kiss" id="slide-6">
+        <div class="big-emoji">😘</div>
+        <h2>Kiss Day</h2>
+        <h1>Reserved...</h1>
+        <p>Yeh wala din filhal pending rakhte hain... <br>😉</p>
+        <button class="btn" onclick="nextSlide()">Continue</button>
+    </div>
+
+    <div class="slide bg-val" id="slide-7">
+        <div class="big-emoji">❤️</div>
+        <h2>Valentine's Day</h2>
+        <h1>Kairu...</h1>
+        <p>Or at the end I know mein thoda hu buddu but tumhe kabhi udaas rakhu itna bhi nahi, ab bas ek sawaal bacha hai...<br><br><b>Will you be my Valentine?</b></p>
+        
+        <div class="btn-group">
+            <button class="btn yes-btn" onclick="celebrate()">YES! 💖</button>
+            <button class="btn no-btn" id="no-btn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+        </div>
+    </div>
+
+    <div id="success-screen">
+        <div class="big-emoji">🎉</div>
+        <h1 style="font-size: clamp(2.5rem, 6vw, 5rem);">Ye hui na baat! ❤️</h1>
+        <p style="font-size: clamp(1.2rem, 3vw, 2.5rem); margin-top: 20px; font-weight: bold;">
+            Kaisa laga re baba<br>hehehehehe 😉
+            No bolne ki kouhish ki hogi hai na!!
+        </p>
+    </div>
+
+    <script>
+        // --- CANVAS SETUP ---
+        const canvas = document.getElementById('celebration-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // --- HEART RAIN SYSTEM ---
+        const hearts = [];
+        const heartChars = ['❤️', '💖', '🌹', '🥰'];
+        let rainSpeedMultiplier = 1; // Increases on success
+
+        function createHeart() {
+            hearts.push({
+                x: Math.random() * canvas.width,
+                y: -50,
+                text: heartChars[Math.floor(Math.random() * heartChars.length)],
+                size: Math.random() * 30 + 10,
+                speed: (Math.random() * 3 + 1) * rainSpeedMultiplier, 
+                opacity: Math.random() * 0.5 + 0.3,
+                wobble: Math.random() * Math.PI * 2
+            });
+        }
+
+        // --- FIREWORKS SYSTEM ---
+        let fireworks = [];
+        let particles = [];
+        let isCelebrating = false;
+
+        class Rocket {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height;
+                this.speed = Math.random() * 5 + 12; // Fast launch
+                this.targetY = Math.random() * (canvas.height / 3); // Explode high
+                this.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                this.trail = [];
+            }
+            update() {
+                this.y -= this.speed;
+                this.trail.push({x: this.x, y: this.y});
+                if(this.trail.length > 5) this.trail.shift();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.angle = Math.random() * Math.PI * 2;
+                this.speed = Math.random() * 10 + 2; // Explosive spread
+                this.friction = 0.95;
+                this.gravity = 0.15;
+                this.alpha = 1;
+                this.color = color;
+            }
+            update() {
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                this.alpha -= 0.015;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 4, 0, Math.PI*2); // Bigger particles
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function launchRocket() {
+            fireworks.push(new Rocket());
+        }
+
+        // --- ANIMATION LOOP ---
+        function animate() {
+            // Trail effect: clear with transparency
+            if(isCelebrating) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; 
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // 1. Draw Hearts
+            for (let i = 0; i < hearts.length; i++) {
+                const h = hearts[i];
+                ctx.globalAlpha = h.opacity;
+                ctx.font = `${h.size}px Arial`;
+                h.x += Math.sin(h.wobble) * 0.5;
+                h.wobble += 0.05;
+                h.y += h.speed;
+                ctx.fillText(h.text, h.x, h.y);
+                if (h.y > canvas.height) {
+                    hearts.splice(i, 1);
+                    i--;
+                }
+            }
+
+            // 2. Draw Fireworks (On celebration)
+            if(isCelebrating) {
+                for(let i = 0; i < fireworks.length; i++) {
+                    fireworks[i].update();
+                    fireworks[i].draw();
+                    
+                    if(fireworks[i].y <= fireworks[i].targetY) {
+                        // Boom
+                        for(let j=0; j<50; j++) {
+                            particles.push(new Particle(fireworks[i].x, fireworks[i].y, fireworks[i].color));
+                        }
+                        fireworks.splice(i, 1);
+                        i--;
+                    }
+                }
+                
+                for(let i=0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                    if(particles[i].alpha <= 0) {
+                        particles.splice(i, 1);
+                        i--;
+                    }
+                }
+                
+                // Continuous launching
+                if(Math.random() < 0.1) launchRocket();
+            }
+
+            // Spawn hearts logic
+            let spawnRate = isCelebrating ? 0.5 : 0.05; // 10x hearts on success
+            if (Math.random() < spawnRate) createHeart();
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+
+        // --- SLIDE LOGIC ---
+        let currentSlide = 0;
+        const totalSlides = 8;
+
+        const progressContainer = document.getElementById('progress-bar-container');
+        for (let i = 0; i < totalSlides; i++) {
+            let bar = document.createElement('div');
+            bar.className = 'progress-bar';
+            bar.innerHTML = `<div class="progress-fill" id="fill-${i}"></div>`;
+            progressContainer.appendChild(bar);
+        }
+        setTimeout(() => document.getElementById('fill-0').style.width = '100%', 100);
+
+        function nextSlide() {
+            document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+            currentSlide++;
+            if (currentSlide < totalSlides) {
+                document.getElementById(`slide-${currentSlide}`).classList.add('active');
+                document.getElementById(`fill-${currentSlide}`).style.width = '100%';
+            }
+        }
+
+        function moveButton() {
+            const btn = document.getElementById('no-btn');
+            const x = (Math.random() * (window.innerWidth - 200)) - (window.innerWidth / 2 - 100);
+            const y = (Math.random() * (window.innerHeight - 200)) - (window.innerHeight / 2 - 100);
+            btn.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        // --- FINAL CELEBRATION ---
+        function celebrate() {
+            isCelebrating = true;
+            rainSpeedMultiplier = 6; // Hyper speed rain
+
+            // Hide the Valentine slide
+            document.getElementById('slide-7').style.display = 'none';
+            // Show the success screen with text
+            document.getElementById('success-screen').style.display = 'flex';
+            
+            // Initial Burst
+            for(let i=0; i<10; i++) {
+                setTimeout(launchRocket, i*100);
+            }
+        }
+    </script>
+</body>
+</html>
